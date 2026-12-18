@@ -91,13 +91,13 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
               stateGlobal.svcStatus.value != SvcStatus.ready ||
               bind.isDisableSettings(),
           child: InkWell(
-            borderRadius: BorderRadius.circular(5),
+            borderRadius: BorderRadius.circular(4),
             onTap: () => DesktopSettingPage.switch2page(SettingsTabKey.network),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
               decoration: BoxDecoration(
                 color: palette.surface,
-                borderRadius: BorderRadius.circular(5),
+                borderRadius: BorderRadius.circular(4),
                 border: Border.all(color: palette.hairline, width: 1),
               ),
               child: Text(
@@ -313,7 +313,7 @@ class _ConnectionPageState extends State<ConnectionPage>
     return Column(
       children: [
         Container(
-          padding: const EdgeInsets.fromLTRB(18, 14, 18, 12),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 11),
           decoration: BoxDecoration(
             color: palette.canvas,
             border: Border(bottom: BorderSide(color: palette.hairline, width: 1)),
@@ -322,7 +322,7 @@ class _ConnectionPageState extends State<ConnectionPage>
         ),
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
             child: PeerTabPage(),
           ),
         ),
@@ -390,11 +390,11 @@ class _ConnectionPageState extends State<ConnectionPage>
       children: [
         Expanded(
           child: Obx(() => Container(
-                height: 36,
+                height: 34,
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 decoration: BoxDecoration(
                   color: palette.surface,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(5),
                   border: Border.all(
                     color: _idInputFocused.value
                         ? palette.accent
@@ -544,7 +544,7 @@ class _ConnectionPageState extends State<ConnectionPage>
                               margin: const EdgeInsets.only(top: 6),
                               decoration: BoxDecoration(
                                 color: palette.surface,
-                                borderRadius: BorderRadius.circular(8),
+                                borderRadius: BorderRadius.circular(6),
                                 border: Border.all(
                                     color: palette.hairline, width: 1),
                                 boxShadow: [
@@ -556,7 +556,7 @@ class _ConnectionPageState extends State<ConnectionPage>
                                 ],
                               ),
                               child: ClipRRect(
-                                borderRadius: BorderRadius.circular(8),
+                                borderRadius: BorderRadius.circular(6),
                                 child: Material(
                                   color: palette.surface,
                                   elevation: 0,
@@ -603,7 +603,7 @@ class _ConnectionPageState extends State<ConnectionPage>
         ),
         const SizedBox(width: 8),
         SizedBox(
-          height: 36.0,
+          height: 34.0,
           child: ElevatedButton(
             style: ElevatedButton.styleFrom(
               padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -618,22 +618,22 @@ class _ConnectionPageState extends State<ConnectionPage>
         ),
         const SizedBox(width: 6),
         Container(
-          height: 36.0,
-          width: 34.0,
+          height: 34.0,
+          width: 32.0,
           decoration: BoxDecoration(
             color: palette.surface,
             border: Border.all(color: palette.hairline),
-            borderRadius: BorderRadius.circular(7),
+            borderRadius: BorderRadius.circular(5),
           ),
           child: Center(
             child: StatefulBuilder(
               builder: (context, setState) {
                 var offset = Offset(0, 0);
                 return Obx(() => InkWell(
-                      borderRadius: BorderRadius.circular(7),
+                      borderRadius: BorderRadius.circular(5),
                       child: SizedBox(
-                        width: 34,
-                        height: 36,
+                        width: 32,
+                        height: 34,
                         child: Center(
                           child: _menuOpen.value
                               ? Transform.rotate(

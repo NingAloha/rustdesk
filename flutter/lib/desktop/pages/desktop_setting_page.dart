@@ -28,16 +28,16 @@ import 'package:url_launcher/url_launcher_string.dart';
 import '../../common/widgets/dialog.dart';
 import '../../common/widgets/login.dart';
 
-const double _kTabWidth = 196;
-const double _kTabHeight = 36;
-const double _kCardFixedWidth = 560;
+const double _kTabWidth = 180;
+const double _kTabHeight = 32;
+const double _kCardFixedWidth = 580;
 const double _kCardLeftMargin = 16;
 const double _kContentHMargin = 16;
 const double _kContentHSubMargin = _kContentHMargin + 33;
 const double _kCheckBoxLeftMargin = 10;
 const double _kRadioLeftMargin = 10;
 const double _kListViewBottomMargin = 16;
-const double _kTitleFontSize = 15;
+const double _kTitleFontSize = 13.5;
 const double _kContentFontSize = 13;
 const Color _accentColor = MyTheme.accent;
 const String _kSettingPageControllerTag = 'settingPageController';
@@ -63,6 +63,7 @@ enum SettingsTabKey {
 
 class DesktopSettingPage extends StatefulWidget {
   final SettingsTabKey initialTabkey;
+  final VoidCallback? onClose;
   static final List<SettingsTabKey> tabKeys = [
     if (bind.mainGetBuildinOption(key: kOptionHideGeneralSetting) != 'Y')
       SettingsTabKey.general,
@@ -83,7 +84,11 @@ class DesktopSettingPage extends StatefulWidget {
     SettingsTabKey.about,
   ];
 
-  DesktopSettingPage({Key? key, required this.initialTabkey}) : super(key: key);
+  DesktopSettingPage({
+    Key? key,
+    required this.initialTabkey,
+    this.onClose,
+  }) : super(key: key);
 
   @override
   State<DesktopSettingPage> createState() =>
@@ -276,32 +281,88 @@ class _DesktopSettingPageState extends State<DesktopSettingPage>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.background,
-      body: _buildBlock(
-        children: <Widget>[
-          SizedBox(
-            width: _kTabWidth,
-            child: Column(
-              children: [
-                _header(context),
-                Flexible(child: _listView(tabs: _settingTabs())),
-              ],
+    final palette = MinimalPalette.of(context);
+    final splitView = _buildBlock(
+      children: <Widget>[
+        Container(
+          width: _kTabWidth,
+          color: palette.sidebar,
+          child: Column(
+            children: [
+              if (widget.onClose == null)
+                _header(context)
+              else
+                const SizedBox(height: 8),
+              Flexible(child: _listView(tabs: _settingTabs())),
+            ],
+          ),
+        ),
+        const VerticalDivider(width: 1),
+        Expanded(
+          child: Container(
+            color: palette.surface,
+            child: PageView(
+              controller: controller,
+              physics: NeverScrollableScrollPhysics(),
+              children: _children(),
             ),
           ),
-          const VerticalDivider(width: 1),
-          Expanded(
-            child: Container(
-              color: Theme.of(context).scaffoldBackgroundColor,
-              child: PageView(
-                controller: controller,
-                physics: NeverScrollableScrollPhysics(),
-                children: _children(),
-              ),
-            ),
-          )
-        ],
-      ),
+        ),
+      ],
+    );
+    return Scaffold(
+      backgroundColor: palette.surface,
+      body: widget.onClose != null
+          ? Column(
+              children: [
+                Container(
+                  height: 40,
+                  padding: const EdgeInsets.only(left: 16, right: 8),
+                  decoration: BoxDecoration(
+                    color: palette.sidebar,
+                    border: Border(
+                      bottom: BorderSide(color: palette.hairline, width: 1),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Text(
+                        translate('Settings'),
+                        style: TextStyle(
+                          color: palette.ink,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: -0.1,
+                        ),
+                      ),
+                      const Spacer(),
+                      Tooltip(
+                        message: translate('Close'),
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(4),
+                            hoverColor: palette.hover,
+                            onTap: widget.onClose,
+                            child: SizedBox(
+                              width: 26,
+                              height: 26,
+                              child: Icon(
+                                Icons.close_rounded,
+                                size: 15,
+                                color: palette.muted,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(child: splitView),
+              ],
+            )
+          : splitView,
     );
   }
 
@@ -356,7 +417,7 @@ class _DesktopSettingPageState extends State<DesktopSettingPage>
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 1.5),
         child: InkWell(
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(4),
           onTap: () {
             if (selectedTab.value != tab.key) {
               int index = DesktopSettingPage.tabKeys.indexOf(tab.key);
@@ -372,7 +433,7 @@ class _DesktopSettingPageState extends State<DesktopSettingPage>
             padding: const EdgeInsets.symmetric(horizontal: 10),
             decoration: BoxDecoration(
               color: selected ? palette.activePill : Colors.transparent,
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(4),
             ),
             child: Row(children: [
               Icon(
@@ -2684,9 +2745,14 @@ class _AboutState extends State<_About> {
                     style: linkStyle,
                   ).marginSymmetric(vertical: 4.0)),
               Container(
-                decoration: const BoxDecoration(color: Color(0xFF2c8cff)),
+                decoration: BoxDecoration(
+                  color: MinimalPalette.of(context).sidebar,
+                  borderRadius: BorderRadius.circular(5),
+                  border: Border.all(
+                      color: MinimalPalette.of(context).hairline, width: 1),
+                ),
                 padding:
-                    const EdgeInsets.symmetric(vertical: 24, horizontal: 8),
+                    const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
                 child: SelectionArea(
                     child: Row(
                   children: [
@@ -2696,20 +2762,26 @@ class _AboutState extends State<_About> {
                         children: [
                           Text(
                             'Copyright © ${DateTime.now().toString().substring(0, 4)} Purslane Tech Pte. Ltd.\n$license',
-                            style: const TextStyle(color: Colors.white),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: MinimalPalette.of(context).secondary,
+                            ),
                           ),
+                          const SizedBox(height: 4),
                           Text(
                             translate('Slogan_tip'),
                             style: TextStyle(
-                                fontWeight: FontWeight.w800,
-                                color: Colors.white),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: MinimalPalette.of(context).ink,
+                            ),
                           )
                         ],
                       ),
                     ),
                   ],
                 )),
-              ).marginSymmetric(vertical: 4.0)
+              ).marginSymmetric(vertical: 8.0)
             ],
           ).marginOnly(left: _kContentHMargin)
         ]),
@@ -2734,13 +2806,8 @@ Widget _Card(
         Flexible(
           child: SizedBox(
             width: _kCardFixedWidth,
-            child: Container(
-              margin: const EdgeInsets.only(left: _kCardLeftMargin, top: 14),
-              decoration: BoxDecoration(
-                color: palette.surface,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: palette.hairline, width: 1),
-              ),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(8, 14, 16, 4),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -2758,12 +2825,16 @@ Widget _Card(
                       )),
                       ...?title_suffix
                     ],
-                  ).marginOnly(left: _kContentHMargin, top: 12, bottom: 8),
-                  Divider(height: 1, color: palette.hairline),
-                  ...children.map((e) =>
-                      e.marginOnly(top: 6, right: _kContentHMargin)),
+                  ).marginOnly(left: _kContentHMargin, bottom: 8),
+                  Divider(
+                    height: 1,
+                    thickness: 1,
+                    indent: _kContentHMargin,
+                    color: palette.hairline,
+                  ),
+                  ...children.map((e) => e.marginOnly(top: 6)),
                 ],
-              ).marginOnly(bottom: 12),
+              ),
             ),
           ),
         ),
@@ -3446,9 +3517,12 @@ void changeSocks5Proxy() async {
                             labelText: isMobile ? translate('Password') : null,
                             suffixIcon: IconButton(
                                 onPressed: () => obscure.value = !obscure.value,
-                                icon: Icon(obscure.value
-                                    ? Icons.visibility_off
-                                    : Icons.visibility))),
+                                icon: Icon(
+                                    obscure.value
+                                        ? Icons.visibility_off
+                                        : Icons.visibility,
+                                    size: 17,
+                                    color: MinimalPalette.of(context).muted))),
                         controller: pwdController,
                         enabled: !isOptFixed,
                         maxLength: bind.mainMaxEncryptLen(),

@@ -15,12 +15,74 @@ import '../../common/shared_state.dart';
 class DesktopTabPage extends StatefulWidget {
   const DesktopTabPage({Key? key}) : super(key: key);
 
+  static bool _settingDialogOpen = false;
+
   @override
   State<DesktopTabPage> createState() => _DesktopTabPageState();
 
   static void onAddSetting(
       {SettingsTabKey initialPage = SettingsTabKey.general}) {
     try {
+      final ctx = Get.context;
+      if (!bind.isIncomingOnly() && ctx != null) {
+        if (_settingDialogOpen) {
+          return;
+        }
+        _settingDialogOpen = true;
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        showDialog<void>(
+          context: ctx,
+          barrierDismissible: true,
+          barrierColor:
+              isDark ? const Color(0x66000000) : const Color(0x3318181B),
+          builder: (dialogContext) {
+            final palette = MinimalPalette.of(dialogContext);
+            final size = MediaQuery.of(dialogContext).size;
+            final double modalWidth =
+                (size.width - 48).clamp(320.0, 800.0).toDouble();
+            final double modalHeight =
+                (size.height - 48).clamp(320.0, 580.0).toDouble();
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: Container(
+                    width: modalWidth,
+                    height: modalHeight,
+                    decoration: BoxDecoration(
+                      color: palette.surface,
+                      borderRadius: BorderRadius.circular(6),
+                      border:
+                          Border.all(color: palette.borderStrong, width: 1),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black
+                              .withOpacity(isDark ? 0.38 : 0.14),
+                          blurRadius: 20,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(5),
+                      child: DesktopSettingPage(
+                        key: const ValueKey(kTabLabelSettingPage),
+                        initialTabkey: initialPage,
+                        onClose: () => Navigator.of(dialogContext).pop(),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        ).whenComplete(() {
+          _settingDialogOpen = false;
+        });
+        return;
+      }
+
       DesktopTabController tabController = Get.find<DesktopTabController>();
       tabController.add(TabInfo(
           key: kTabLabelSettingPage,
@@ -32,6 +94,7 @@ class DesktopTabPage extends StatefulWidget {
             initialTabkey: initialPage,
           )));
     } catch (e) {
+      _settingDialogOpen = false;
       debugPrintStack(label: '$e');
     }
   }
@@ -96,15 +159,6 @@ class _DesktopTabPageState extends State<DesktopTabPage> {
             backgroundColor: Theme.of(context).colorScheme.background,
             body: DesktopTab(
               controller: tabController,
-              tail: Offstage(
-                offstage: bind.isIncomingOnly() || bind.isDisableSettings(),
-                child: ActionIcon(
-                  message: 'Settings',
-                  icon: IconFont.menu,
-                  onTap: DesktopTabPage.onAddSetting,
-                  isClose: false,
-                ),
-              ),
             )));
     return isMacOS || kUseCompatibleUiMode
         ? tabWidget

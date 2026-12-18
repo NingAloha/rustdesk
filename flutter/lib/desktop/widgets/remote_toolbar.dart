@@ -339,16 +339,16 @@ class _ToolbarTheme {
   static const double buttonSize = 30;
   static const double buttonHMargin = 2;
   static const double buttonVMargin = 5;
-  static const double iconRadius = 6;
+  static const double iconRadius = 5;
   static const double elevation = 2;
 
   static double dividerSpaceToAction = isWindows ? 8 : 12;
 
-  static double menuBorderRadius = 8.0;
+  static double menuBorderRadius = 6.0;
   static EdgeInsets menuPadding = isWindows
       ? const EdgeInsets.fromLTRB(4, 10, 4, 10)
       : const EdgeInsets.fromLTRB(6, 10, 6, 10);
-  static const double menuButtonBorderRadius = 5.0;
+  static const double menuButtonBorderRadius = 4.0;
 
   static Color borderColor(BuildContext context) =>
       MyTheme.color(context).border3 ?? MyTheme.border;
@@ -857,7 +857,7 @@ class _RemoteToolbarState extends State<RemoteToolbar> {
     }
     if (!isWeb) toolbarItems.add(_RecordMenu());
     toolbarItems.add(_CloseMenu(id: widget.id, ffi: widget.ffi));
-    final toolbarBorderRadius = const BorderRadius.all(Radius.circular(7.0));
+    final toolbarBorderRadius = const BorderRadius.all(Radius.circular(5.0));
     // innerAxis: how the toolbar icons themselves flow.
     // outerAxis: how the toolbar block and the handle stack against each other
     // (perpendicular to the dock edge, so the handle hangs off the interior face).

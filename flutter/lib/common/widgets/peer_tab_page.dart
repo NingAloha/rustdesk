@@ -149,39 +149,42 @@ class _PeerTabPageState extends State<PeerTabPage>
           final color = selected ? palette.ink : palette.muted;
           final hover = false.obs;
           final decoHover = BoxDecoration(
-              color: palette.hover, borderRadius: BorderRadius.circular(6));
+              color: palette.hover, borderRadius: BorderRadius.circular(5));
           final decoSelected = BoxDecoration(
               color: palette.activePill,
-              borderRadius: BorderRadius.circular(6));
+              borderRadius: BorderRadius.circular(5));
           counter += 1;
           return ReorderableDragStartListener(
               key: ValueKey(t),
               index: counter,
-              child: Obx(() => Tooltip(
-                    preferBelow: false,
-                    message: model.tabTooltip(t),
-                    onTriggered: isMobile ? mobileShowTabVisibilityMenu : null,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(6),
-                      child: Container(
-                        height: 28,
-                        alignment: Alignment.center,
-                        decoration: selected
-                            ? decoSelected
-                            : (hover.value ? decoHover : null),
-                        child: Icon(model.tabIcon(t), size: 17, color: color)
-                            .paddingSymmetric(horizontal: 8),
-                      ).paddingSymmetric(horizontal: 2),
-                      onTap: isOptionFixed(kOptionPeerTabIndex)
-                          ? null
-                          : () async {
-                              await handleTabSelection(t);
-                              await bind.setLocalFlutterOption(
-                                  k: kOptionPeerTabIndex, v: t.toString());
-                            },
-                      onHover: (value) => hover.value = value,
-                    ),
-                  )));
+              child: Obx(() {
+                final isHover = hover.value;
+                return Tooltip(
+                  preferBelow: false,
+                  message: model.tabTooltip(t),
+                  onTriggered: isMobile ? mobileShowTabVisibilityMenu : null,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(5),
+                    child: Container(
+                      height: 28,
+                      alignment: Alignment.center,
+                      decoration: selected
+                          ? decoSelected
+                          : (isHover ? decoHover : null),
+                      child: Icon(model.tabIcon(t), size: 17, color: color)
+                          .paddingSymmetric(horizontal: 8),
+                    ).paddingSymmetric(horizontal: 2),
+                    onTap: isOptionFixed(kOptionPeerTabIndex)
+                        ? null
+                        : () async {
+                            await handleTabSelection(t);
+                            await bind.setLocalFlutterOption(
+                                k: kOptionPeerTabIndex, v: t.toString());
+                          },
+                    onHover: (value) => hover.value = value,
+                  ),
+                );
+              }));
         }).toList());
   }
 

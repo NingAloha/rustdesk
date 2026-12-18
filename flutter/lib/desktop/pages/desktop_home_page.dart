@@ -89,7 +89,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                 : '';
 
     final header = Padding(
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
       child: Row(
         children: [
           loadIcon(18),
@@ -142,14 +142,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       ),
     );
 
-    final thisDeviceCard = Container(
-      margin: const EdgeInsets.symmetric(horizontal: 12),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: palette.hairline, width: 1),
-      ),
+    final thisDeviceSection = Padding(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -168,7 +162,11 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           child: loadPowered(context),
         ),
       header,
-      if (!isOutgoingOnly) thisDeviceCard,
+      Divider(height: 1, thickness: 1, color: palette.hairline),
+      if (!isOutgoingOnly) ...[
+        thisDeviceSection,
+        Divider(height: 1, thickness: 1, color: palette.hairline),
+      ],
       if (isOutgoingOnly) buildTip(context),
       FutureBuilder<Widget>(
         future: Future.value(
@@ -209,9 +207,9 @@ class _DesktopHomePageState extends State<DesktopHomePage>
             decoration: BoxDecoration(
               border: Border(top: BorderSide(color: palette.hairline, width: 1)),
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
             child: InkWell(
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(4),
               onTap: () {
                 if (DesktopSettingPage.tabKeys.isNotEmpty) {
                   DesktopSettingPage.switch2page(DesktopSettingPage.tabKeys[0]);
@@ -228,7 +226,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                     color: _editHover.value
                         ? palette.hover
                         : Colors.transparent,
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(4),
                   ),
                   child: Row(
                     children: [
@@ -263,7 +261,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     return ChangeNotifierProvider.value(
       value: gFFI.serverModel,
       child: Container(
-        width: isIncomingOnly ? 280.0 : (isOutgoingOnly ? 196.0 : 244.0),
+        width: isIncomingOnly ? 280.0 : 224.0,
         color: palette.sidebar,
         child: Column(
           children: [
@@ -315,7 +313,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                 Tooltip(
                   message: translate('Copy'),
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(5),
+                    borderRadius: BorderRadius.circular(4),
                     onTap: () {
                       Clipboard.setData(
                           ClipboardData(text: model.serverId.text));
@@ -357,7 +355,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
             style: TextStyle(
               fontFamily: 'monospace',
               fontFeatures: const [FontFeature.tabularFigures()],
-              fontSize: 17,
+              fontSize: 16,
               fontWeight: FontWeight.w600,
               letterSpacing: 0.4,
               color: palette.ink,
@@ -372,7 +370,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     final palette = MinimalPalette.of(context);
     RxBool hover = false.obs;
     return InkWell(
-      borderRadius: BorderRadius.circular(5),
+      borderRadius: BorderRadius.circular(4),
       onTap: DesktopTabPage.onAddSetting,
       child: Tooltip(
         message: translate('Settings'),
@@ -381,7 +379,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
               color: hover.value ? palette.hover : Colors.transparent,
-              borderRadius: BorderRadius.circular(5),
+              borderRadius: BorderRadius.circular(4),
             ),
             child: Icon(
               Icons.more_horiz,
@@ -461,7 +459,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
               Tooltip(
                 message: translate('Copy'),
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(5),
+                  borderRadius: BorderRadius.circular(4),
                   onTap: () {
                     Clipboard.setData(
                         ClipboardData(text: model.serverPasswd.text));
@@ -500,7 +498,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
               ),
             if (!bind.isDisableSettings())
               InkWell(
-                borderRadius: BorderRadius.circular(5),
+                borderRadius: BorderRadius.circular(4),
                 child: Tooltip(
                   message: translate('Change Password'),
                   child: Obx(
@@ -527,6 +525,21 @@ class _DesktopHomePageState extends State<DesktopHomePage>
 
   buildTip(BuildContext context) {
     final isOutgoingOnly = bind.isOutgoingOnly();
+    final palette = MinimalPalette.of(context);
+    if (isOutgoingOnly) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+        child: Text(
+          translate("outgoing_only_desk_tip"),
+          overflow: TextOverflow.clip,
+          style: TextStyle(
+            fontSize: 12,
+            height: 1.55,
+            color: palette.muted,
+          ),
+        ),
+      );
+    }
     return Padding(
       padding:
           const EdgeInsets.only(left: 20.0, right: 16, top: 16.0, bottom: 5),
@@ -534,33 +547,19 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Column(
-            children: [
-              if (!isOutgoingOnly)
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    translate("Your Desktop"),
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                ),
-            ],
-          ),
-          SizedBox(
-            height: 10.0,
-          ),
-          if (!isOutgoingOnly)
-            Text(
-              translate("desk_tip"),
-              overflow: TextOverflow.clip,
-              style: Theme.of(context).textTheme.bodySmall,
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              translate("Your Desktop"),
+              style: Theme.of(context).textTheme.titleLarge,
             ),
-          if (isOutgoingOnly)
-            Text(
-              translate("outgoing_only_desk_tip"),
-              overflow: TextOverflow.clip,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+          ),
+          const SizedBox(height: 10.0),
+          Text(
+            translate("desk_tip"),
+            overflow: TextOverflow.clip,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
         ],
       ),
     );
@@ -762,13 +761,13 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       children: [
         Container(
           margin: EdgeInsets.fromLTRB(
-              12, 10, 12, bind.isIncomingOnly() ? 10 : 0),
+              12, 12, 12, bind.isIncomingOnly() ? 10 : 0),
           decoration: BoxDecoration(
             color: palette.amberBg,
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(5),
             border: Border.all(color: palette.amberBorder, width: 1),
           ),
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+          padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
           child: Column(
               mainAxisAlignment: MainAxisAlignment.start,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -817,14 +816,14 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                             children: [
                               Expanded(
                                 child: InkWell(
-                                  borderRadius: BorderRadius.circular(6),
+                                  borderRadius: BorderRadius.circular(4),
                                   onTap: onPressed,
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
-                                        horizontal: 10, vertical: 6),
+                                        horizontal: 10, vertical: 5),
                                     decoration: BoxDecoration(
                                       color: palette.surface,
-                                      borderRadius: BorderRadius.circular(6),
+                                      borderRadius: BorderRadius.circular(4),
                                       border: Border.all(
                                           color: palette.amberBorder, width: 1),
                                     ),

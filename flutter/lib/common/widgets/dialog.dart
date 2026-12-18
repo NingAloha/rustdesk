@@ -504,9 +504,9 @@ class DialogTextField extends StatelessWidget {
   final int? maxLength;
 
   static const kUsernameTitle = 'Username';
-  static const kUsernameIcon = Icon(Icons.account_circle_outlined);
+  static const kUsernameIcon = Icon(Icons.account_circle_outlined, size: 17);
   static const kPasswordTitle = 'Password';
-  static const kPasswordIcon = Icon(Icons.lock_outline);
+  static const kPasswordIcon = Icon(Icons.lock_outline, size: 17);
 
   DialogTextField(
       {Key? key,
@@ -526,19 +526,39 @@ class DialogTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = MinimalPalette.of(context);
     return Row(
       children: [
         Expanded(
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (title.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: palette.secondary,
+                    ),
+                  ),
+                ),
               TextField(
+                style: TextStyle(fontSize: 13.5, color: palette.ink),
                 decoration: InputDecoration(
-                  labelText: title,
                   hintText: hintText,
                   prefixIcon: prefixIcon,
+                  prefixIconColor: palette.muted,
+                  prefixIconConstraints:
+                      const BoxConstraints(minWidth: 34, minHeight: 34),
                   suffixIcon: suffixIcon,
+                  suffixIconConstraints:
+                      const BoxConstraints(minWidth: 34, minHeight: 34),
                   helperText: helperText,
                   helperMaxLines: 8,
+                  isDense: true,
                 ),
                 controller: controller,
                 focusNode: focusNode,
@@ -558,7 +578,7 @@ class DialogTextField extends StatelessWidget {
                       fontSize: 12,
                     ),
                     textAlign: TextAlign.left,
-                  ).paddingOnly(top: 8, left: 12),
+                  ).paddingOnly(top: 6, left: 2),
                 ),
             ],
           ).workaroundFreezeLinuxMint(),
@@ -876,10 +896,14 @@ class _PasswordWidgetState extends State<PasswordWidget> {
       controller: widget.controller,
       prefixIcon: DialogTextField.kPasswordIcon,
       suffixIcon: IconButton(
+        padding: EdgeInsets.zero,
+        constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
         icon: Icon(
-            // Based on passwordVisible state choose the icon
-            _passwordVisible ? Icons.visibility : Icons.visibility_off,
-            color: MyTheme.lightTheme.primaryColor),
+          // Based on passwordVisible state choose the icon
+          _passwordVisible ? Icons.visibility : Icons.visibility_off,
+          size: 17,
+          color: MinimalPalette.of(context).muted,
+        ),
         onPressed: () {
           // Update the state i.e. toggle the state of passwordVisible variable
           setState(() {
@@ -1118,10 +1142,22 @@ _connectDialog(
 
     return CustomAlertDialog(
       title: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.start,
         children: [
-          Icon(Icons.password_rounded, color: MyTheme.accent),
-          Text(translate('Password Required')).paddingOnly(left: 10),
+          Icon(
+            Icons.lock_outline,
+            size: 16,
+            color: MinimalPalette.of(context).muted,
+          ),
+          const SizedBox(width: 8),
+          Text(
+            translate('Password Required'),
+            style: TextStyle(
+              fontSize: 14.5,
+              fontWeight: FontWeight.w600,
+              color: MinimalPalette.of(context).ink,
+            ),
+          ),
         ],
       ),
       content: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -2613,13 +2649,24 @@ void setSharedAbPasswordDialog(String abName, Peer peer) {
 
     return CustomAlertDialog(
       title: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.start,
         children: [
-          Icon(Icons.key, color: MyTheme.accent),
-          Text(translate(peer.password.isEmpty
-                  ? 'Set shared password'
-                  : 'Change Password'))
-              .paddingOnly(left: 10),
+          Icon(
+            Icons.key,
+            size: 16,
+            color: MinimalPalette.of(context).muted,
+          ),
+          const SizedBox(width: 8),
+          Text(
+            translate(peer.password.isEmpty
+                ? 'Set shared password'
+                : 'Change Password'),
+            style: TextStyle(
+              fontSize: 14.5,
+              fontWeight: FontWeight.w600,
+              color: MinimalPalette.of(context).ink,
+            ),
+          ),
         ],
       ),
       content: Obx(() => Column(children: [
@@ -2629,9 +2676,14 @@ void setSharedAbPasswordDialog(String abName, Peer peer) {
               obscureText: !passwordVisible,
               decoration: InputDecoration(
                 suffixIcon: IconButton(
+                  padding: EdgeInsets.zero,
+                  constraints:
+                      const BoxConstraints(minWidth: 34, minHeight: 34),
                   icon: Icon(
-                      passwordVisible ? Icons.visibility : Icons.visibility_off,
-                      color: MyTheme.lightTheme.primaryColor),
+                    passwordVisible ? Icons.visibility : Icons.visibility_off,
+                    size: 17,
+                    color: MinimalPalette.of(context).muted,
+                  ),
                   onPressed: () {
                     setState(() {
                       passwordVisible = !passwordVisible;

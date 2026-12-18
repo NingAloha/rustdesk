@@ -106,5 +106,6 @@ fn main() {
     if target_os == "android" {
         build_android_ifaddrs();
     }
+    println!("cargo:rerun-if-env-changed=RUSTDESK_CONTROLLER_ONLY");
     println!("cargo:rerun-if-changed=build.rs");
 }

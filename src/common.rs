@@ -149,6 +149,14 @@ pub fn set_server_running(b: bool) {
 }
 
 #[inline]
+pub fn is_controller_only() -> bool {
+    matches!(
+        option_env!("RUSTDESK_CONTROLLER_ONLY"),
+        Some("1" | "true" | "Y")
+    ) || config::is_outgoing_only()
+}
+
+#[inline]
 pub fn is_support_multi_ui_session(ver: &str) -> bool {
     is_support_multi_ui_session_num(hbb_common::get_version_number(ver))
 }

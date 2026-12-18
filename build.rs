@@ -107,5 +107,8 @@ fn main() {
         build_android_ifaddrs();
     }
     println!("cargo:rerun-if-env-changed=RUSTDESK_CONTROLLER_ONLY");
+    println!("cargo:rerun-if-env-changed=RUSTDESK_RENDEZVOUS_SERVER");
+    println!("cargo:rerun-if-env-changed=RUSTDESK_RELAY_SERVER");
+    println!("cargo:rerun-if-env-changed=RUSTDESK_RS_PUB_KEY");
     println!("cargo:rerun-if-changed=build.rs");
 }

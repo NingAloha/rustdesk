@@ -2523,7 +2523,57 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
     ThrottledInterval::new(i)
 }
 
+fn build_default_server_options(
+    rendezvous: Option<&str>,
+    relay: Option<&str>,
+    key: Option<&str>,
+) -> Vec<(&'static str, String)> {
+    let rendezvous = rendezvous
+        .map(|s| s.trim().trim_end_matches('/'))
+        .unwrap_or("");
+    let relay_env = relay
+        .map(|s| s.trim().trim_end_matches('/'))
+        .unwrap_or("");
+    let relay = if relay_env.is_empty() {
+        if rendezvous.is_empty() {
+            String::new()
+        } else {
+            increase_port(rendezvous, 1)
+        }
+    } else {
+        relay_env.to_owned()
+    };
+    let key = key.map(str::trim).unwrap_or("");
+    let mut entries = Vec::new();
+    if !rendezvous.is_empty() {
+        entries.push((keys::OPTION_CUSTOM_RENDEZVOUS_SERVER, rendezvous.to_owned()));
+    }
+    if !relay.is_empty() {
+        entries.push((keys::OPTION_RELAY_SERVER, relay));
+    }
+    if !key.is_empty() {
+        entries.push((keys::OPTION_KEY, key.to_owned()));
+    }
+    entries
+}
+
+fn load_build_default_server() {
+    let entries = build_default_server_options(
+        option_env!("RUSTDESK_RENDEZVOUS_SERVER"),
+        option_env!("RUSTDESK_RELAY_SERVER"),
+        option_env!("RUSTDESK_RS_PUB_KEY"),
+    );
+    if entries.is_empty() {
+        return;
+    }
+    let mut defaults = config::DEFAULT_SETTINGS.write().unwrap();
+    for (k, v) in entries {
+        defaults.insert(k.to_owned(), v);
+    }
+}
+
 pub fn load_custom_client() {
+    load_build_default_server();
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());
@@ -3662,5 +3712,53 @@ mod tests {
         // `decode_id_pk` is the same blob minus the fingerprint, so the field is invisible to
         // non-WebRTC handshakes.
         assert_eq!(decode_id_pk(&signed, &pk).unwrap(), (id, their_pk));
+    }
+
+    #[test]
+    fn test_build_default_server_options() {
+        assert!(build_default_server_options(None, None, None).is_empty());
+        assert!(build_default_server_options(Some("  "), Some(""), Some("")).is_empty());
+
+        let same_host = build_default_server_options(
+            Some(" rd.example.com/ "),
+            Some(""),
+            Some(" pubkey== "),
+        );
+        assert_eq!(
+            same_host,
+            vec![
+                (keys::OPTION_CUSTOM_RENDEZVOUS_SERVER, "rd.example.com".to_owned()),
+                (keys::OPTION_RELAY_SERVER, "rd.example.com".to_owned()),
+                (keys::OPTION_KEY, "pubkey==".to_owned()),
+            ]
+        );
+
+        let with_port = build_default_server_options(
+            Some("rd.example.com:21116"),
+            None,
+            Some("pubkey=="),
+        );
+        assert_eq!(
+            with_port,
+            vec![
+                (keys::OPTION_CUSTOM_RENDEZVOUS_SERVER, "rd.example.com:21116".to_owned()),
+                (keys::OPTION_RELAY_SERVER, "rd.example.com:21117".to_owned()),
+                (keys::OPTION_KEY, "pubkey==".to_owned()),
+            ]
+        );
+
+        let separate_relay = build_default_server_options(
+            Some("id.example.com"),
+            Some("relay.example.com:21117/"),
+            Some("pubkey=="),
+        );
+        assert_eq!(
+            separate_relay,
+            vec![
+                (keys::OPTION_CUSTOM_RENDEZVOUS_SERVER, "id.example.com".to_owned()),
+                (keys::OPTION_RELAY_SERVER, "relay.example.com:21117".to_owned()),
+                (keys::OPTION_KEY, "pubkey==".to_owned()),
+            ]
+        );
     }
 }

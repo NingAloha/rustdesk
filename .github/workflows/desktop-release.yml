@@ -230,6 +230,10 @@ jobs:
           name: ${{ matrix.target }}
 
       - name: Build macOS app (${{ matrix.variant }})
+        env:
+          RUSTDESK_RENDEZVOUS_SERVER: ${{ secrets.RUSTDESK_RENDEZVOUS_SERVER }}
+          RUSTDESK_RELAY_SERVER: ${{ secrets.RUSTDESK_RELAY_SERVER }}
+          RUSTDESK_RS_PUB_KEY: ${{ secrets.RUSTDESK_RS_PUB_KEY }}
         run: |
           if [ "${{ matrix.target }}" = "aarch64-apple-darwin" ]; then
             MIN_MACOS_VERSION="12.3"
@@ -391,6 +395,10 @@ jobs:
         run: echo "SODIUM_LIB_DIR=$VCPKG_ROOT/installed/${{ matrix.vcpkg_triplet }}/lib" >> "$GITHUB_ENV"
 
       - name: Build Windows app (${{ matrix.variant }})
+        env:
+          RUSTDESK_RENDEZVOUS_SERVER: ${{ secrets.RUSTDESK_RENDEZVOUS_SERVER }}
+          RUSTDESK_RELAY_SERVER: ${{ secrets.RUSTDESK_RELAY_SERVER }}
+          RUSTDESK_RS_PUB_KEY: ${{ secrets.RUSTDESK_RS_PUB_KEY }}
         run: |
           python3 .\build.py --portable --flutter --skip-portable-pack --hwcodec ${{ matrix.build_args }}
           mv ./flutter/build/windows/${{ matrix.flutter_arch }}/runner/Release ./rustdesk

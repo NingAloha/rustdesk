@@ -176,11 +176,16 @@ class _ViewCameraTabPageState extends State<ViewCameraTabPage> {
                 icon,
                 Tooltip(
                   message: '$msgConn\n$msgFingerprint',
-                  child: SvgPicture.asset(
-                    'assets/${connectionType.secure.value}${connectionType.direct.value}.svg',
-                    width: themeConf.iconSize,
-                    height: themeConf.iconSize,
-                  ).paddingOnly(right: 5),
+                  child: Container(
+                    width: 7,
+                    height: 7,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: secure
+                          ? MinimalPalette.of(context).online
+                          : MinimalPalette.of(context).amberDot,
+                    ),
+                  ).paddingOnly(right: 6),
                 ),
                 label,
                 unreadMessageCountBuilder(UnreadChatCountState.find(key))

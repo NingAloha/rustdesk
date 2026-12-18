@@ -298,12 +298,11 @@ class AutocompletePeerTileState extends State<AutocompletePeerTile> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = MinimalPalette.of(context);
     final double tileRadius = 5;
     final name =
         '${widget.peer.username}${widget.peer.username.isNotEmpty && widget.peer.hostname.isNotEmpty ? '@' : ''}${widget.peer.hostname}';
-    final greyStyle = TextStyle(
-        fontSize: 11,
-        color: Theme.of(context).textTheme.titleLarge?.color?.withOpacity(0.6));
+    final greyStyle = TextStyle(fontSize: 11, color: palette.muted);
     final child = GestureDetector(
         onTap: () => widget.onSelect(),
         child: Padding(
@@ -311,16 +310,20 @@ class AutocompletePeerTileState extends State<AutocompletePeerTile> {
             child: Container(
                 height: 42,
                 margin: EdgeInsets.only(bottom: 5),
+                decoration: BoxDecoration(
+                  color: palette.surface,
+                  borderRadius: BorderRadius.circular(tileRadius),
+                  border: Border.all(color: palette.hairline, width: 1),
+                ),
                 child: Row(
                   mainAxisSize: MainAxisSize.max,
                   children: [
                     Container(
                         decoration: BoxDecoration(
-                          color: str2color(
-                              '${widget.peer.id}${widget.peer.platform}', 0x7f),
+                          color: palette.sidebar,
                           borderRadius: BorderRadius.only(
-                            topLeft: Radius.circular(tileRadius),
-                            bottomLeft: Radius.circular(tileRadius),
+                            topLeft: Radius.circular(tileRadius - 1),
+                            bottomLeft: Radius.circular(tileRadius - 1),
                           ),
                         ),
                         alignment: Alignment.center,
@@ -328,16 +331,22 @@ class AutocompletePeerTileState extends State<AutocompletePeerTile> {
                         height: null,
                         child: Padding(
                             padding: EdgeInsets.all(6),
-                            child: getPlatformImage(widget.peer.platform,
-                                size: 30))),
+                            child: ColorFiltered(
+                              colorFilter: ColorFilter.mode(
+                                palette.secondary,
+                                BlendMode.srcIn,
+                              ),
+                              child: getPlatformImage(widget.peer.platform,
+                                  size: 22),
+                            ))),
                     Expanded(
                       child: Container(
                           padding: EdgeInsets.only(left: 10),
                           decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.background,
+                            color: palette.surface,
                             borderRadius: BorderRadius.only(
-                              topRight: Radius.circular(tileRadius),
-                              bottomRight: Radius.circular(tileRadius),
+                              topRight: Radius.circular(tileRadius - 1),
+                              bottomRight: Radius.circular(tileRadius - 1),
                             ),
                           ),
                           child: Row(

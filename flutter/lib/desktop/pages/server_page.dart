@@ -2,6 +2,7 @@
 
 import 'dart:async';
 import 'dart:math';
+import 'dart:ui' show FontFeature;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_hbb/common/widgets/audio_input.dart';
@@ -93,8 +94,9 @@ class _DesktopServerPageState extends State<DesktopServerPage>
       ],
       child: Consumer<ServerModel>(
         builder: (context, serverModel, child) {
+          final palette = MinimalPalette.of(context);
           final body = Scaffold(
-            backgroundColor: Theme.of(context).colorScheme.background,
+            backgroundColor: palette.canvas,
             body: ConnectionManager(),
           );
           return isLinux
@@ -103,8 +105,7 @@ class _DesktopServerPageState extends State<DesktopServerPage>
                   context,
                   Container(
                     decoration: BoxDecoration(
-                        border:
-                            Border.all(color: MyTheme.color(context).border!)),
+                        border: Border.all(color: palette.hairline)),
                     child: body,
                   ));
         },
@@ -204,7 +205,7 @@ class ConnectionManagerState extends State<ConnectionManager>
               showClose: true,
               onWindowCloseButton: handleWindowCloseButton,
               controller: serverModel.tabController,
-              selectedBorderColor: MyTheme.accent,
+              selectedBorderColor: MinimalPalette.of(context).accent,
               maxLabelWidth: 100,
               tail: null, //buildScrollJumper(),
               tabBuilder: (key, icon, label, themeConf) {
@@ -364,7 +365,7 @@ Widget buildConnectionCard(Client client) {
   return Consumer<ServerModel>(
     builder: (context, value, child) => Column(
       mainAxisAlignment: MainAxisAlignment.start,
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       key: ValueKey(client.id),
       children: [
         _CmHeader(client: client),
@@ -372,7 +373,7 @@ Widget buildConnectionCard(Client client) {
                 client.type_() == ClientType.portForward ||
                 client.type_() == ClientType.terminal ||
                 client.disconnected
-            ? Offstage()
+            ? const Offstage()
             : _PrivilegeBoard(client: client),
         Expanded(
           child: Align(
@@ -381,7 +382,7 @@ Widget buildConnectionCard(Client client) {
           ),
         )
       ],
-    ).paddingSymmetric(vertical: 4.0, horizontal: 8.0),
+    ),
   );
 }
 
@@ -391,8 +392,8 @@ class _AppIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: 4.0),
-      child: loadIcon(30),
+      margin: const EdgeInsets.symmetric(horizontal: 8.0),
+      child: loadIcon(20),
     );
   }
 }
@@ -455,102 +456,116 @@ class _CmHeaderState extends State<_CmHeader>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    final palette = MinimalPalette.of(context);
+    final Color statusDotColor = client.authorized
+        ? (client.disconnected ? palette.muted : palette.online)
+        : palette.amberDot;
+    final String statusText = client.authorized
+        ? (client.disconnected
+            ? translate("Disconnected")
+            : translate("Connected"))
+        : "${translate("Request access to your device")}...";
+    final String? sessionTypeLabel = client.type_() == ClientType.terminal
+        ? translate("Terminal")
+        : client.type_() == ClientType.file
+            ? translate("Transfer file")
+            : client.type_() == ClientType.camera
+                ? translate("View camera")
+                : client.portForward.isNotEmpty
+                    ? "Port Forward: ${client.portForward}"
+                    : null;
+
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10.0),
-        gradient: LinearGradient(
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-          colors: [
-            Color(0xff00bfe1),
-            Color(0xff0071ff),
-          ],
+        color: palette.sidebar,
+        border: Border(
+          bottom: BorderSide(color: palette.hairline, width: 1),
         ),
       ),
-      margin: EdgeInsets.symmetric(horizontal: 5.0, vertical: 10.0),
-      padding: EdgeInsets.only(
-        top: 10.0,
-        bottom: 10.0,
-        left: 10.0,
-        right: 5.0,
-      ),
+      padding: const EdgeInsets.fromLTRB(14, 14, 10, 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildClientAvatar().marginOnly(right: 10.0),
+          _buildClientAvatar(palette).marginOnly(right: 12.0),
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.start,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                FittedBox(
-                    child: Text(
+                Text(
                   client.name,
                   style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 20,
-                    overflow: TextOverflow.ellipsis,
+                    color: palette.ink,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 15,
+                    height: 1.25,
                   ),
                   maxLines: 1,
-                )),
-                FittedBox(
-                  child: Text(
-                    "(${client.peerId})",
-                    style: TextStyle(color: Colors.white, fontSize: 14),
-                  ),
+                  overflow: TextOverflow.ellipsis,
                 ),
-                if (client.type_() == ClientType.terminal)
-                  FittedBox(
-                    child: Text(
-                      translate("Terminal"),
-                      style: TextStyle(color: Colors.white70, fontSize: 12),
-                    ),
+                const SizedBox(height: 2),
+                Text(
+                  client.peerId,
+                  style: TextStyle(
+                    fontFamily: 'monospace',
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                    color: palette.muted,
+                    fontSize: 12,
+                    height: 1.3,
                   ),
-                if (client.type_() == ClientType.file)
-                  FittedBox(
-                    child: Text(
-                      translate("Transfer file"),
-                      style: TextStyle(color: Colors.white70, fontSize: 12),
-                    ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if (sessionTypeLabel != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    sessionTypeLabel,
+                    style: TextStyle(color: palette.muted, fontSize: 11),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                if (client.type_() == ClientType.camera)
-                  FittedBox(
-                    child: Text(
-                      translate("View camera"),
-                      style: TextStyle(color: Colors.white70, fontSize: 12),
-                    ),
-                  ),
-                if (client.portForward.isNotEmpty)
-                  FittedBox(
-                    child: Text(
-                      "Port Forward: ${client.portForward}",
-                      style: TextStyle(color: Colors.white70, fontSize: 12),
-                    ),
-                  ),
-                SizedBox(height: 10.0),
-                FittedBox(
-                    child: Row(
+                ],
+                const SizedBox(height: 8),
+                Row(
                   children: [
-                    Text(
-                      client.authorized
-                          ? client.disconnected
-                              ? translate("Disconnected")
-                              : translate("Connected")
-                          : "${translate("Request access to your device")}...",
-                      style: TextStyle(color: Colors.white),
-                    ).marginOnly(right: 8.0),
-                    if (client.authorized)
+                    Container(
+                      width: 6.5,
+                      height: 6.5,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: statusDotColor,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        statusText,
+                        style: TextStyle(
+                          color: palette.secondary,
+                          fontSize: 12,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (client.authorized) ...[
+                      const SizedBox(width: 6),
                       Obx(
                         () => Text(
                           formatDurationToTime(
                             Duration(seconds: _time.value),
                           ),
-                          style: TextStyle(color: Colors.white),
+                          style: TextStyle(
+                            fontFamily: 'monospace',
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                            color: palette.muted,
+                            fontSize: 11.5,
+                          ),
                         ),
-                      )
+                      ),
+                    ],
                   ],
-                ))
+                ),
               ],
             ),
           ),
@@ -560,6 +575,8 @@ class _CmHeaderState extends State<_CmHeader>
                     client.type_() != ClientType.file &&
                     client.type_() != ClientType.camera),
             child: IconButton(
+              padding: const EdgeInsets.all(6),
+              constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
               onPressed: () => checkClickTime(client.id, () {
                 if (client.type_() == ClientType.file) {
                   gFFI.chatModel.toggleCMFilePage();
@@ -568,9 +585,15 @@ class _CmHeaderState extends State<_CmHeader>
                       .toggleCMChatPage(MessageKey(client.peerId, client.id));
                 }
               }),
-              icon: SvgPicture.asset(client.type_() == ClientType.file
-                  ? 'assets/file_transfer.svg'
-                  : 'assets/chat2.svg'),
+              icon: SvgPicture.asset(
+                client.type_() == ClientType.file
+                    ? 'assets/file_transfer.svg'
+                    : 'assets/chat2.svg',
+                width: 18,
+                height: 18,
+                colorFilter:
+                    ColorFilter.mode(palette.secondary, BlendMode.srcIn),
+              ),
               splashRadius: kDesktopIconButtonSplashRadius,
             ),
           )
@@ -582,31 +605,32 @@ class _CmHeaderState extends State<_CmHeader>
   @override
   bool get wantKeepAlive => true;
 
-  Widget _buildClientAvatar() {
+  Widget _buildClientAvatar(MinimalPalette palette) {
     return buildAvatarWidget(
           avatar: client.avatar,
-          size: 70,
-          borderRadius: 15,
-          fallback: _buildInitialAvatar(),
+          size: 46,
+          borderRadius: 6,
+          fallback: _buildInitialAvatar(palette),
         ) ??
-        _buildInitialAvatar();
+        _buildInitialAvatar(palette);
   }
 
-  Widget _buildInitialAvatar() {
+  Widget _buildInitialAvatar(MinimalPalette palette) {
     return Container(
-      width: 70,
-      height: 70,
+      width: 46,
+      height: 46,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: str2color(client.name),
-        borderRadius: BorderRadius.circular(15.0),
+        color: palette.activePill,
+        borderRadius: BorderRadius.circular(6.0),
+        border: Border.all(color: palette.borderStrong, width: 1),
       ),
       child: Text(
-        client.name.isNotEmpty ? client.name[0] : '?',
+        client.name.isNotEmpty ? client.name[0].toUpperCase() : '?',
         style: TextStyle(
-          fontWeight: FontWeight.bold,
-          color: Colors.white,
-          fontSize: 55,
+          fontWeight: FontWeight.w600,
+          color: palette.ink,
+          fontSize: 20,
         ),
       ),
     );
@@ -627,32 +651,38 @@ class _PrivilegeBoardState extends State<_PrivilegeBoard> {
   Widget buildPermissionIcon(bool enabled, IconData iconData,
       Function(bool)? onTap, String tooltipText,
       {required bool canModify}) {
+    final palette = MinimalPalette.of(context);
+    final Color bgColor = enabled
+        ? (canModify ? palette.accent : palette.accent.withOpacity(0.55))
+        : palette.canvas;
+    final Color fgColor = enabled ? palette.accentFg : palette.muted;
+    final BorderRadius radius = BorderRadius.circular(6.0);
     return Tooltip(
       message: "$tooltipText: ${enabled ? "ON" : "OFF"}",
       waitDuration: Duration.zero,
-      child: Container(
-        decoration: BoxDecoration(
-          color: enabled
-              ? (canModify ? MyTheme.accent : MyTheme.accent.withOpacity(0.6))
-              : Colors.grey[700],
-          borderRadius: BorderRadius.circular(10.0),
-        ),
-        padding: EdgeInsets.all(8.0),
+      child: Material(
+        color: bgColor,
+        borderRadius: radius,
         child: InkWell(
+          borderRadius: radius,
           onTap: canModify
               ? () =>
                   checkClickTime(widget.client.id, () => onTap?.call(!enabled))
               : null,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              Expanded(
-                child: Icon(
-                  iconData,
-                  color: Colors.white,
-                ),
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              border: Border.all(
+                color: enabled ? Colors.transparent : palette.hairline,
+                width: 1,
               ),
-            ],
+            ),
+            alignment: Alignment.center,
+            child: Icon(
+              iconData,
+              size: 19,
+              color: fgColor,
+            ),
           ),
         ),
       ),
@@ -661,42 +691,40 @@ class _PrivilegeBoardState extends State<_PrivilegeBoard> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = MinimalPalette.of(context);
     final crossAxisCount = 4;
-    final spacing = 10.0;
+    final spacing = 8.0;
     final canModifyPermission =
         bind.mainGetBuildinOption(key: kOptionEnablePermChangeInAcceptWindow) !=
             'N';
-    return Container(
-      width: double.infinity,
-      height: 160.0,
-      margin: EdgeInsets.all(5.0),
-      padding: EdgeInsets.all(5.0),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10.0),
-        color: Theme.of(context).colorScheme.background,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.2),
-            spreadRadius: 1,
-            blurRadius: 1,
-            offset: Offset(0, 1.5),
-          ),
-        ],
-      ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             translate("Permissions"),
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-            textAlign: TextAlign.center,
-          ).marginOnly(left: 4.0, bottom: 8.0),
-          Expanded(
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: palette.secondary,
+            ),
+          ).marginOnly(bottom: 8.0),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(10.0),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(6.0),
+              color: palette.surface,
+              border: Border.all(color: palette.hairline, width: 1),
+            ),
             child: GridView.count(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
               crossAxisCount: crossAxisCount,
-              padding: EdgeInsets.symmetric(horizontal: spacing),
               mainAxisSpacing: spacing,
               crossAxisSpacing: spacing,
+              childAspectRatio: 1.15,
               children: client.type_() == ClientType.camera
                   ? [
                       buildPermissionIcon(
@@ -863,8 +891,6 @@ class _PrivilegeBoardState extends State<_PrivilegeBoard> {
   }
 }
 
-const double buttonBottomMargin = 8;
-
 class _CmControlPanel extends StatelessWidget {
   final Client client;
 
@@ -872,29 +898,41 @@ class _CmControlPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return client.authorized
-        ? client.disconnected
-            ? buildDisconnected(context)
-            : buildAuthorized(context)
-        : buildUnAuthorized(context);
+    final palette = MinimalPalette.of(context);
+    return Container(
+      decoration: BoxDecoration(
+        color: palette.sidebar,
+        border: Border(
+          top: BorderSide(color: palette.hairline, width: 1),
+        ),
+      ),
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+      child: client.authorized
+          ? client.disconnected
+              ? buildDisconnected(context)
+              : buildAuthorized(context)
+          : buildUnAuthorized(context),
+    );
   }
 
   buildAuthorized(BuildContext context) {
+    final palette = MinimalPalette.of(context);
     final bool canElevate = bind.cmCanElevate();
     final model = Provider.of<ServerModel>(context);
     final showElevation = canElevate &&
         model.showElevation &&
         client.type_() == ClientType.remote;
     return Column(
+      mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        Offstage(
-          offstage: !client.inVoiceCall,
-          child: Row(
+        if (client.inVoiceCall) ...[
+          Row(
             children: [
               Expanded(
                 child: buildButton(context,
-                    color: MyTheme.accent,
+                    color: palette.surface,
+                    border: Border.all(color: palette.borderStrong, width: 1),
                     onClick: null, onTapDown: (details) async {
                   final devicesInfo =
                       await AudioInput.getDevicesInfo(true, true);
@@ -951,124 +989,116 @@ class _CmControlPanel extends StatelessWidget {
                 },
                     icon: Icon(
                       Icons.call_rounded,
-                      color: Colors.white,
+                      color: palette.secondary,
                       size: 14,
                     ),
                     text: "Audio input",
-                    textColor: Colors.white),
+                    textColor: palette.ink),
               ),
+              const SizedBox(width: 8),
               Expanded(
                 child: buildButton(
                   context,
-                  color: Colors.red,
+                  color: palette.dangerBg,
+                  border: Border.all(color: palette.dangerBorder, width: 1),
                   onClick: () => closeVoiceCall(),
-                  icon: Icon(
-                    Icons.call_end_rounded,
-                    color: Colors.white,
-                    size: 14,
-                  ),
                   text: "Stop voice call",
-                  textColor: Colors.white,
+                  textColor: palette.dangerText,
                 ),
               )
             ],
           ),
-        ),
-        Offstage(
-          offstage: !client.incomingVoiceCall,
-          child: Row(
+          const SizedBox(height: 8),
+        ],
+        if (client.incomingVoiceCall) ...[
+          Row(
             children: [
               Expanded(
                 child: buildButton(context,
-                    color: MyTheme.accent,
+                    color: palette.accent,
                     onClick: () => handleVoiceCall(true),
-                    icon: Icon(
-                      Icons.call_rounded,
-                      color: Colors.white,
-                      size: 14,
-                    ),
                     text: "Accept",
-                    textColor: Colors.white),
+                    textColor: palette.accentFg),
               ),
+              const SizedBox(width: 8),
               Expanded(
                 child: buildButton(
                   context,
-                  color: Colors.red,
+                  color: palette.dangerBg,
+                  border: Border.all(color: palette.dangerBorder, width: 1),
                   onClick: () => handleVoiceCall(false),
-                  icon: Icon(
-                    Icons.phone_disabled_rounded,
-                    color: Colors.white,
-                    size: 14,
-                  ),
                   text: "Dismiss",
-                  textColor: Colors.white,
+                  textColor: palette.dangerText,
                 ),
               )
             ],
           ),
-        ),
-        Offstage(
-          offstage: !client.fromSwitch,
-          child: buildButton(context,
-              color: Colors.purple,
+          const SizedBox(height: 8),
+        ],
+        if (client.fromSwitch) ...[
+          buildButton(context,
+              color: palette.surface,
+              border: Border.all(color: palette.borderStrong, width: 1),
               onClick: () => handleSwitchBack(context),
-              icon: Icon(Icons.reply, color: Colors.white),
+              icon: Icon(Icons.reply, color: palette.secondary, size: 14),
               text: "Switch Sides",
-              textColor: Colors.white),
-        ),
-        Offstage(
-          offstage: !showElevation,
-          child: buildButton(
+              textColor: palette.ink),
+          const SizedBox(height: 8),
+        ],
+        if (showElevation) ...[
+          buildButton(
             context,
-            color: MyTheme.accent,
+            color: palette.surface,
+            border: Border.all(color: palette.borderStrong, width: 1),
             onClick: () {
               handleElevate(context);
               windowManager.minimize();
             },
             icon: Icon(
               Icons.security_rounded,
-              color: Colors.white,
+              color: palette.secondary,
               size: 14,
             ),
             text: 'Elevate',
-            textColor: Colors.white,
+            textColor: palette.ink,
           ),
-        ),
+          const SizedBox(height: 8),
+        ],
         Row(
           children: [
             Expanded(
-              child: buildButton(context,
-                  color: Colors.redAccent,
-                  onClick: handleDisconnect,
-                  text: 'Disconnect',
-                  icon: Icon(
-                    Icons.link_off_rounded,
-                    color: Colors.white,
-                    size: 14,
-                  ),
-                  textColor: Colors.white),
+              child: buildButton(
+                context,
+                color: palette.dangerBg,
+                border: Border.all(color: palette.dangerBorder, width: 1),
+                onClick: handleDisconnect,
+                text: 'Disconnect',
+                textColor: palette.dangerText,
+              ),
             ),
           ],
         )
       ],
-    ).marginOnly(bottom: buttonBottomMargin);
+    );
   }
 
   buildDisconnected(BuildContext context) {
+    final palette = MinimalPalette.of(context);
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Expanded(
             child: buildButton(context,
-                color: MyTheme.accent,
+                color: palette.accent,
                 onClick: handleClose,
                 text: 'Close',
-                textColor: Colors.white)),
+                textColor: palette.accentFg)),
       ],
-    ).marginOnly(bottom: buttonBottomMargin);
+    );
   }
 
   buildUnAuthorized(BuildContext context) {
+    final palette = MinimalPalette.of(context);
     final bool canElevate = bind.cmCanElevate();
     final model = Provider.of<ServerModel>(context);
     final showElevation = canElevate &&
@@ -1079,58 +1109,57 @@ class _CmControlPanel extends StatelessWidget {
             'Y';
     final showAccept = model.approveMode != 'password';
     return Column(
+      mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        Offstage(
-          offstage: !showElevation || !showAccept,
-          child: buildButton(context, color: Colors.green[700], onClick: () {
-            handleAccept(context);
-            handleElevate(context);
-            windowManager.minimize();
-          },
-              text: 'Accept and Elevate',
-              icon: Icon(
-                Icons.security_rounded,
-                color: Colors.white,
-                size: 14,
-              ),
-              textColor: Colors.white,
-              tooltip: 'accept_and_elevate_btn_tooltip'),
-        ),
+        if (showElevation && showAccept) ...[
+          buildButton(
+            context,
+            color: palette.surface,
+            border: Border.all(color: palette.borderStrong, width: 1),
+            onClick: () {
+              handleAccept(context);
+              handleElevate(context);
+              windowManager.minimize();
+            },
+            text: 'Accept and Elevate',
+            textColor: palette.ink,
+            tooltip: 'accept_and_elevate_btn_tooltip',
+          ),
+          const SizedBox(height: 8),
+        ],
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            if (showAccept)
-              Expanded(
-                child: Column(
-                  children: [
-                    buildButton(
-                      context,
-                      color: MyTheme.accent,
-                      onClick: () {
-                        handleAccept(context);
-                        windowManager.minimize();
-                      },
-                      text: 'Accept',
-                      textColor: Colors.white,
-                    ),
-                  ],
-                ),
-              ),
             Expanded(
               child: buildButton(
                 context,
-                color: Colors.transparent,
-                border: Border.all(color: Colors.grey),
+                color: palette.surface,
+                border: Border.all(color: palette.borderStrong, width: 1),
                 onClick: handleDisconnect,
                 text: 'Cancel',
-                textColor: null,
+                textColor: palette.ink,
               ),
             ),
+            if (showAccept) ...[
+              const SizedBox(width: 8),
+              Expanded(
+                child: buildButton(
+                  context,
+                  color: palette.accent,
+                  onClick: () {
+                    handleAccept(context);
+                    windowManager.minimize();
+                  },
+                  text: 'Accept',
+                  textColor: palette.accentFg,
+                ),
+              ),
+            ],
           ],
         ),
       ],
-    ).marginOnly(bottom: buttonBottomMargin);
+    );
   }
 
   Widget buildButton(BuildContext context,
@@ -1143,27 +1172,23 @@ class _CmControlPanel extends StatelessWidget {
       String? tooltip,
       GestureTapDownCallback? onTapDown}) {
     assert(!(onClick == null && onTapDown == null));
-    Widget textWidget;
-    if (icon != null) {
-      textWidget = Text(
+    final borderRadius = BorderRadius.circular(6.0);
+    final textWidget = Flexible(
+      child: Text(
         translate(text),
-        style: TextStyle(color: textColor),
-        textAlign: TextAlign.center,
-      );
-    } else {
-      textWidget = Expanded(
-        child: Text(
-          translate(text),
-          style: TextStyle(color: textColor),
-          textAlign: TextAlign.center,
+        style: TextStyle(
+          color: textColor,
+          fontSize: 12.5,
+          fontWeight: FontWeight.w500,
         ),
-      );
-    }
-    final borderRadius = BorderRadius.circular(10.0);
-    final btn = Container(
-      height: 28,
-      decoration: BoxDecoration(
-          color: color, borderRadius: borderRadius, border: border),
+        textAlign: TextAlign.center,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+    );
+    final btn = Material(
+      color: color ?? Colors.transparent,
+      borderRadius: borderRadius,
       child: InkWell(
         borderRadius: borderRadius,
         onTap: () {
@@ -1176,22 +1201,29 @@ class _CmControlPanel extends StatelessWidget {
             onTapDown.call(details);
           });
         },
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Offstage(offstage: icon == null, child: icon).marginOnly(right: 5),
-            textWidget,
-          ],
+        child: Container(
+          height: 32,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          decoration: BoxDecoration(
+            borderRadius: borderRadius,
+            border: border,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (icon != null) icon.marginOnly(right: 5),
+              textWidget,
+            ],
+          ),
         ),
       ),
     );
-    return (tooltip != null
-            ? Tooltip(
-                message: translate(tooltip),
-                child: btn,
-              )
-            : btn)
-        .marginAll(4);
+    return tooltip != null
+        ? Tooltip(
+            message: translate(tooltip),
+            child: btn,
+          )
+        : btn;
   }
 
   void handleDisconnect() {
@@ -1261,12 +1293,12 @@ class __FileTransferLogPageState extends State<_FileTransferLogPage> {
   }
 
   Widget generateCard(Widget child) {
+    final palette = MinimalPalette.of(context);
     return Container(
       decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.all(
-          Radius.circular(15.0),
-        ),
+        color: palette.surface,
+        borderRadius: BorderRadius.circular(6.0),
+        border: Border.all(color: palette.hairline, width: 1),
       ),
       child: child,
     );
@@ -1407,10 +1439,12 @@ class __FileTransferLogPageState extends State<_FileTransferLogPage> {
                                               center: Text(
                                                 '${(item.finishedSize / item.totalSize * 100).toStringAsFixed(0)}%',
                                               ),
-                                              barRadius: Radius.circular(15),
+                                              barRadius: Radius.circular(4),
                                               percent: item.finishedSize /
                                                   item.totalSize,
-                                              progressColor: MyTheme.accent,
+                                              progressColor:
+                                                  MinimalPalette.of(context)
+                                                      .accent,
                                               backgroundColor:
                                                   Theme.of(context).hoverColor,
                                               lineHeight:

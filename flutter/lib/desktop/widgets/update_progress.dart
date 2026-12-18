@@ -290,15 +290,16 @@ class UpdateProgressState extends State<UpdateProgress> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = MinimalPalette.of(context);
     getValue() => _totalSize == null
         ? 0.0
         : (_totalSize == 0 ? 1.0 : _downloadedSize / _totalSize!);
     return LinearProgressIndicator(
       value: getValue(),
-      minHeight: 20,
-      borderRadius: BorderRadius.circular(5),
-      backgroundColor: Colors.grey[300],
-      valueColor: const AlwaysStoppedAnimation<Color>(Colors.blue),
+      minHeight: 16,
+      borderRadius: BorderRadius.circular(4),
+      backgroundColor: palette.activePill,
+      valueColor: AlwaysStoppedAnimation<Color>(palette.accent),
     );
   }
 }

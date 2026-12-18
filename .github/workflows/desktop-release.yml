@@ -245,6 +245,13 @@ jobs:
           fi
           ./build.py --flutter --hwcodec --unix-file-copy-paste ${{ matrix.extra_build_args }}
 
+      - name: Ad-hoc sign macOS app (${{ matrix.variant }})
+        run: |
+          APP_PATH="./flutter/build/macos/Build/Products/Release/RustDesk.app"
+          xattr -cr "$APP_PATH"
+          codesign --force --deep --sign - "$APP_PATH"
+          codesign --verify --deep --strict --verbose=2 "$APP_PATH"
+
       - name: Create DMG (${{ matrix.variant }})
         run: |
           CREATE_DMG="$(readlink -f "$(command -v create-dmg)")"

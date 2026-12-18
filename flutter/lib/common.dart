@@ -257,6 +257,7 @@ class MinimalPalette {
     required this.secondary,
     required this.muted,
     required this.accent,
+    required this.accentFg,
     required this.hover,
     required this.activePill,
     required this.online,
@@ -267,6 +268,7 @@ class MinimalPalette {
     required this.amberDot,
     required this.dangerText,
     required this.dangerBg,
+    required this.dangerBorder,
   });
 
   final Color canvas;
@@ -279,6 +281,7 @@ class MinimalPalette {
   final Color secondary;
   final Color muted;
   final Color accent;
+  final Color accentFg;
   final Color hover;
   final Color activePill;
   final Color online;
@@ -289,6 +292,7 @@ class MinimalPalette {
   final Color amberDot;
   final Color dangerText;
   final Color dangerBg;
+  final Color dangerBorder;
 
   static const light = MinimalPalette(
     canvas: Color(0xFFF7F7F8),
@@ -301,6 +305,7 @@ class MinimalPalette {
     secondary: Color(0xFF3F3F46),
     muted: Color(0xFF71717A),
     accent: Color(0xFF4F5878),
+    accentFg: Color(0xFFFFFFFF),
     hover: Color(0xFFECECEF),
     activePill: Color(0xFFE4E4E9),
     online: Color(0xFF10B981),
@@ -311,6 +316,7 @@ class MinimalPalette {
     amberDot: Color(0xFFD97706),
     dangerText: Color(0xFFDC2626),
     dangerBg: Color(0xFFFEF2F2),
+    dangerBorder: Color(0xFFFECACA),
   );
 
   static const dark = MinimalPalette(
@@ -324,6 +330,7 @@ class MinimalPalette {
     secondary: Color(0xFFD4D4D8),
     muted: Color(0xFFA1A1AA),
     accent: Color(0xFF7E8BB8),
+    accentFg: Color(0xFF141417),
     hover: Color(0xFF27272E),
     activePill: Color(0xFF2D2D36),
     online: Color(0xFF10B981),
@@ -334,6 +341,7 @@ class MinimalPalette {
     amberDot: Color(0xFFF59E0B),
     dangerText: Color(0xFFF87171),
     dangerBg: Color(0xFF2E181A),
+    dangerBorder: Color(0xFF5C282C),
   );
 
   static MinimalPalette of(BuildContext context) {

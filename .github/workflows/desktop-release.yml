@@ -106,7 +106,9 @@ jobs:
     with:
       upload-artifact: true
       target: windows-2022
+      configuration: Release
       platform: x64
+      target_version: Windows10
 
   build-topmost-window-arm64:
     if: ${{ inputs.include_windows_arm64 }}
@@ -114,7 +116,9 @@ jobs:
     with:
       upload-artifact: true
       target: windows-11-arm
+      configuration: Release
       platform: ARM64
+      target_version: Windows10
 
   build-macos:
     name: macOS ${{ matrix.arch }} (${{ matrix.variant }})
